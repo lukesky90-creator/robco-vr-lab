@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ROBCO VR LAB 1.2</title>
+
+  <!-- A-FRAME -->
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+  <!-- A-FRAME EXTRAS -->
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.1/dist/aframe-extras.min.js"></script>
+<style>
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #050b08;
+  font-family: monospace;
+}
+
+a-scene {
+  width: 100%;
+  height: 100%;
+}
+
+/* BOTÓN DE REALIDAD VIRTUAL */
+
+#robco-vr-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 999999;
+  padding: 16px 24px;
+  background: #173d20;
+  color: #75ff91;
+  border: 2px solid #75ff91;
+  font-size: 16px;
+  font-family: monospace;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+#robco-vr-button:active {
+  background: #276b35;
+}
+
+#robco-vr-button:disabled {
+  opacity: 0.5;
+}
+
+/* PANEL DE DIAGNÓSTICO */
+
+#robco-vr-status {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 999999;
+  padding: 12px;
+  width: 270px;
+  background: rgba(5, 15, 8, 0.95);
+  color: #75ff91;
+  border: 1px solid #75ff91;
+  font-size: 12px;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+/* CUADRÍCULA */
+
+.grid-line {
+  opacity: 0.45;
+}
+</style>
+</head>
+
+<body>
+
+<a-scene
+  id="labScene"
+  background="color: #050b08"
+  renderer="colorManagement: true"
+  xr-mode-ui="enabled: false"
+  shadow="type: pcfsoft">
+
+  <!-- ILUMINACIÓN -->
+  <a-entity
+    light="type: ambient; color: #70ff9a; intensity: 0.4">
+  </a-entity>
+
+  <a-entity
+    position="0 4 0"
+    light="type: point; color: #65ff8a; intensity: 1.2; distance: 14">
+  </a-entity>
+
+  <!-- PISO -->
+  <a-box
+    position="0 -0.15 0"
+    width="10"
+    height="0.3"
+    depth="10"
+    color="#111d17">
+  </a-box>
+
+  <!-- SUPERFICIE PARA TELETRANSPORTE -->
+  <a-plane
+    id="teleportFloor"
+    class="teleport-floor"
+    position="0 0.015 0"
+    rotation="-90 0 0"
+    width="10"
+    height="10"
+    material="color: #10251a; opacity: 0.25; transparent: true">
+  </a-plane>
+
+  <!-- PAREDES -->
+  <a-box
+    position="0 2.5 -5"
+    width="10" height="5" depth="0.2"
+    color="#14251a">
+  </a-box>
+
+  <a-box
+    position="0 2.5 5"
+    width="10" height="5" depth="0.2"
+    color="#14251a">
+  </a-box>
+
+  <a-box
+    position="-5 2.5 0"
+    width="0.2" height="5" depth="10"
+    color="#14251a">
+  </a-box>
+
+  <a-box
+    position="5 2.5 0"
+    width="0.2" height="5" depth="10"
+    color="#14251a">
+  </a-box>
+
+  <!-- TECHO -->
+  <a-box
+    position="0 5 0"
+    width="10" height="0.2" depth="10"
+    color="#0b130e">
+  </a-box>
+
+  <!-- CUADRÍCULA -->
+  <a-entity id="floorGrid"></a-entity>
+
+  <!-- CONSOLA CENTRAL -->
+  <a-box
+    position="0 0.65 -2"
+    width="2.4" height="1.1" depth="0.9"
+    color="#182b20">
+  </a-box>
+
+  <!-- PANTALLA -->
+  <a-box
+    position="0 1.45 -2.42"
+    width="2" height="0.8" depth="0.08"
+    color="#07140b">
+  </a-box>
+
+  <a-plane
+    position="0 1.45 -2.365"
+    width="1.85" height="0.65"
+    material="color: #0b2613; emissive: #1aff54; emissiveIntensity: 0.35">
+  </a-plane>
+
+  <!-- TEXTO DE CONSOLA -->
+  <a-text
+    value="ROBCO INDUSTRIES&#10;UNIFIED OPERATING SYSTEM&#10;&#10;SYSTEM READY"
+    position="-0.83 1.63 -2.34"
+    width="1.8"
+    color="#75ff91"
+    font="monospace"
+    align="left">
+  </a-text>
+
+  <!-- ESTANTERÍA IZQUIERDA -->
+  <a-box
+    position="-3.8 1.4 -2.5"
+    width="1.2" height="2.8" depth="0.5"
+    color="#17241b">
+  </a-box>
+
+  <a-box position="-3.8 0.5 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <a-box position="-3.8 1.4 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <a-box position="-3.8 2.3 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <!-- ESTANTERÍA DERECHA -->
+  <a-box
+    position="3.8 1.4 -2.5"
+    width="1.2" height="2.8" depth="0.5"
+    color="#17241b">
+  </a-box>
+
+  <a-box position="3.8 0.5 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <a-box position="3.8 1.4 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <a-box position="3.8 2.3 -2.2"
+    width="1.3" height="0.08" depth="0.7"
+    color="#3b493c">
+  </a-box>
+
+  <!-- CARTEL ROBCO -->
+  <a-box
+    position="0 3.8 -4.85"
+    width="3.5" height="0.5" depth="0.08"
+    color="#102518"
+    material="emissive: #1aff54; emissiveIntensity: 0.5">
+  </a-box>
+
+  <a-text
+    value="ROBCO VR LAB"
+    position="-1.45 3.72 -4.79"
+    width="3"
+    color="#75ff91"
+    font="monospace">
+  </a-text>
+
+  <!-- USUARIO Y CONTROLADORES -->
+  <a-entity
+    id="rig"
+    position="0 0 3.5"
+    movement-controls="controls: gamepad, keyboard; speed: 0.3; fly: false">
+
+    <a-entity
+      id="camera"
+      camera
+      position="0 1.6 0"
+      look-controls="pointerLockEnabled: false">
+    </a-entity>
+
+    <a-entity
+      id="leftController"
+      laser-controls="hand: left">
+    </a-entity>
+
+    <a-entity
+      id="rightController"
+      laser-controls="hand: right">
+    </a-entity>
+
+  </a-entity>
+
+</a-scene>
+
+<script>
+// ==========================================
+// ROBCO VR LAB 1.2
+// SISTEMA PRINCIPAL
+// ==========================================
+
+const scene = document.querySelector("#labScene");
+const rig = document.querySelector("#rig");
+const floor = document.querySelector("#teleportFloor");
+const leftController = document.querySelector("#leftController");
+
+// ==========================================
+// 1. CUADRÍCULA DEL SUELO
+// ==========================================
+
+function createFloorGrid() {
+
+  const grid = document.querySelector("#floorGrid");
+
+  for (let i = -5; i <= 5; i++) {
+
+    const lineA = document.createElement("a-box");
+
+    lineA.setAttribute("position", `${i} 0.025 0`);
+    lineA.setAttribute("width", "0.012");
+    lineA.setAttribute("height", "0.008");
+    lineA.setAttribute("depth", "10");
+
+    lineA.setAttribute(
+      "material",
+      "color: #39a85a; emissive: #1c7138; emissiveIntensity: 0.35"
+    );
+
+    grid.appendChild(lineA);
+
+    const lineB = document.createElement("a-box");
+
+    lineB.setAttribute("position", `0 0.026 ${i}`);
+    lineB.setAttribute("width", "10");
+    lineB.setAttribute("height", "0.008");
+    lineB.setAttribute("depth", "0.012");
+
+    lineB.setAttribute(
+      "material",
+      "color: #39a85a; emissive: #1c7138; emissiveIntensity: 0.35"
+    );
+
+    grid.appendChild(lineB);
+  }
+
+}
+
+// ==========================================
+// 2. TELETRANSPORTE
+// ==========================================
+
+function configureTeleport() {
+
+  leftController.setAttribute("raycaster", {
+    objects: ".teleport-floor",
+    far: 15,
+    showLine: true,
+    lineColor: "#75ff91",
+    lineOpacity: 0.8
+  });
+
+  leftController.addEventListener("triggerdown", function () {
+
+    const raycaster = leftController.components.raycaster;
+
+    if (!raycaster) return;
+
+    const intersection = raycaster.getIntersection(floor);
+
+    if (!intersection) return;
+
+    const point = intersection.point;
+
+    const x = Math.max(-4.25, Math.min(4.25, point.x));
+    const z = Math.max(-4.25, Math.min(4.25, point.z));
+
+    rig.object3D.position.set(x, 0, z);
+
+  });
+
+}
+
+// ==========================================
+// 3. INICIALIZAR LABORATORIO
+// ==========================================
+
+function initializeLab() {
+
+  createFloorGrid();
+  configureTeleport();
+
+  console.log("ROBCO VR LAB 1.2 READY");
+
+}
+
+if (scene.hasLoaded) {
+
+  initializeLab();
+
+} else {
+
+  scene.addEventListener(
+    "loaded",
+    initializeLab,
+    { once: true }
+  );
+
+}
+
+// ==========================================
+// 4. SISTEMA WEBXR DIRECTO
+// ==========================================
+
+(function initializeWebXR() {
+
+  const button = document.createElement("button");
+
+  button.id = "robco-vr-button";
+  button.textContent = "ENTER VR DIRECT";
+
+  document.body.appendChild(button);
+
+  const status = document.createElement("div");
+
+  status.id = "robco-vr-status";
+
+  document.body.appendChild(status);
+
+  let xrSession = null;
+  let requestingSession = false;
+
+  // ----------------------------------------
+  // INFORMACIÓN DE DIAGNÓSTICO
+  // ----------------------------------------
+
+  function report(message) {
+
+    status.textContent = "ROBCO XR: " + message;
+
+    console.log("ROBCO XR:", message);
+
+  }
+
+  function showEnvironment() {
+
+    const protocol = location.protocol;
+    const origin = location.origin;
+    const secure = window.isSecureContext;
+    const available = !!navigator.xr;
+
+    report(
+      "WEBXR: " + available +
+      " | SECURE: " + secure +
+      " | PROTOCOL: " + protocol +
+      " | ORIGIN: " + origin
+    );
+
+  }
+
+  // ----------------------------------------
+  // COMPROBAR COMPATIBILIDAD
+  // ----------------------------------------
+
+  async function checkXR() {
+
+    showEnvironment();
+
+    if (!navigator.xr) {
+
+      report("ERROR: NAVIGATOR.XR NO DISPONIBLE");
+
+      button.disabled = true;
+
+      return;
+
+    }
+
+    try {
+
+      const supported =
+        await navigator.xr.isSessionSupported("immersive-vr");
+
+      if (supported) {
+
+        report("IMMERSIVE VR: SUPPORTED");
+
+      } else {
+
+        report("IMMERSIVE VR: NOT SUPPORTED");
+
+      }
+
+    } catch (error) {
+
+      report(
+        "CHECK ERROR: " +
+        error.name +
+        " | " +
+        error.message
+      );
+
+    }
+
+  }
+
+  // ----------------------------------------
+  // SOLICITUD DIRECTA DE SESIÓN
+  // ----------------------------------------
+
+  button.addEventListener("click", async function () {
+
+    if (requestingSession) return;
+
+    if (xrSession) {
+
+      try {
+
+        await xrSession.end();
+
+      } catch (error) {
+
+        report("END ERROR: " + error.message);
+
+      }
+
+      return;
+
+    }
+
+    if (!navigator.xr) {
+
+      report("ERROR: WEBXR NO DISPONIBLE");
+
+      return;
+
+    }
+
+    requestingSession = true;
+
+    button.disabled = true;
+
+    report("REQUESTING IMMERSIVE VR...");
+
+    let sessionPromise;
+
+    try {
+
+      // IMPORTANTE:
+      // Solicitud mínima, sin características opcionales.
+      // Se invoca directamente desde el clic del usuario.
+
+      sessionPromise = navigator.xr.requestSession(
+        "immersive-vr"
+      );
+
+    } catch (error) {
+
+      requestingSession = false;
+      button.disabled = false;
+
+      report(
+        "REQUEST ERROR: " +
+        error.name +
+        " | " +
+        error.message
+      );
+
+      return;
+
+    }
+
+    try {
+
+      // Esperar el resultado de la solicitud.
+
+      const session = await sessionPromise;
+
+      xrSession = session;
+
+      report("SESSION GRANTED. CONNECTING A-FRAME...");
+
+      // Verificar el renderizador.
+
+      if (!scene.renderer) {
+
+        throw new Error("A-FRAME RENDERER NOT READY");
+
+      }
+
+      const renderer = scene.renderer;
+
+      // Habilitar WebXR en Three.js.
+
+      renderer.xr.enabled = true;
+
+      // Conectar la sesión al renderizador.
+
+      await renderer.xr.setSession(session);
+
+      button.textContent = "EXIT VR";
+
+      report("IMMERSIVE SESSION ACTIVE");
+
+      // ------------------------------------
+      // EVENTO DE SALIDA
+      // ------------------------------------
+
+      session.addEventListener("end", function () {
+
+        xrSession = null;
+
+        requestingSession = false;
+
+        button.disabled = false;
+
+        button.textContent = "ENTER VR DIRECT";
+
+        report("SESSION ENDED");
+
+      });
+
+    } catch (error) {
+
+      report(
+        "ERROR: " +
+        error.name +
+        " | " +
+        error.message
+      );
+
+      console.error("ROBCO XR ERROR:", error);
+
+      if (xrSession) {
+
+        try {
+
+          await xrSession.end();
+
+        } catch (endError) {
+
+          console.error("SESSION END ERROR:", endError);
+
+        }
+
+      }
+
+      xrSession = null;
+
+      requestingSession = false;
+
+      button.disabled = false;
+
+      button.textContent = "ENTER VR DIRECT";
+
+    }
+
+  });
+
+  // ----------------------------------------
+  // INICIO DEL DIAGNÓSTICO
+  // ----------------------------------------
+
+  checkXR();
+
+})();
+</script>
+</body>
+</html>
